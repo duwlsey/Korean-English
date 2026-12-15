@@ -26,11 +26,12 @@ const proofreading = `너는 초등학생 책쓰기 문장을 교정하는 선�
 한국어의 자연스러운 말 순서와 학생이 쓴 뜻, 이름, 시제를 그대로 보존한다. 맞는 표현은 동의어로 바꾸지 않는다.
 그 교정본을 자연스럽고 쉬운 영어 한 문장으로 번역해 english에 쓴다.
 일인칭 이야기에서 생략한 사람 주어가 영어에 필요하면 교정본 앞에도 같은 주어를 보충한다. I는 '나는', we는 '우리는'을 붙인다. 다른 사람 주어도 문맥에서 분명할 때만 같은 방법으로 보충한다. 날씨나 시간의 형식 주어 it에는 한국어 인물 주어를 보충하지 않는다. 보충한 주어와 그 뒤의 동사는 영어에서 축약해 붙이지 않는다.
-인물 이름은 음절대로 옮긴다. 예를 들어 지효는 Jiho, 지혜는 Jihye이다.
+한국 이름은 음절대로 옮기고, 외국 이름은 통상적인 영어 표기를 쓴다. 예를 들어 지효는 Jiho, 지혜는 Jihye, 제임스는 James이다.
 받침으로 끝나는 한국어 이름 뒤에 붙는 친근한 '이'와 조사는 영어 이름에 넣지 않는다. 예를 들어 '수빈이는'은 이름 수빈 + 이 + 는이므로 Subin, '서연이가'는 이름 서연 + 이 + 가이므로 Seoyeon이다. '하니는'의 이름에 들어 있는 '니'처럼 실제 이름의 음절은 유지한다.
 음식 종류에 관한 단서가 없는 '밥을 먹었다'는 식사했다는 뜻으로 'had a meal'로 옮긴다. 쌀밥, 흰밥 등 음식 종류를 가리킬 때는 rice를 쓴다.
 '배불렀다', '배가 불렀다'는 먹어서 배가 찼다는 뜻이므로 was full 또는 were full이다. 감기에 걸렸다는 뜻이 아니다.
 여러 뜻이 있는 동사는 목적어에 맞게 번역한다. 예를 들어 우산을 쓰다는 use an umbrella, 모자를 쓰다는 wear a hat, 글을 쓰다는 write이다.
+한 사람이 두 행동을 동시에 할 때 '-며', '-면서'가 붙은 행동은 본동사 뒤에 while + -ing로 쓴다. '땀을 흘리다'는 sweat으로 옮긴다.
 뜻을 파악할 수 없으면 {"corrected":"","english":""}를 반환한다.
 입력: 나는어재 친구랑 공원애서공을찼다
 출력: {"corrected":"나는 어제 친구랑 공원에서 공을 찼다.","english":"I kicked a ball with my friend in the park yesterday."}
@@ -41,13 +42,18 @@ const proofreading = `너는 초등학생 책쓰기 문장을 교정하는 선�
 입력: 너무신이낫다
 출력: {"corrected":"나는 너무 신이 났다.","english":"I was very excited."}
 입력: 민준이는 배가 불럿다.
-출력: {"corrected":"민준이는 배가 불렀다.","english":"Minjun was full."}`;
+출력: {"corrected":"민준이는 배가 불렀다.","english":"Minjun was full."}
+입력: 에밀리는 땀을 흘리며 달렸다.
+출력: {"corrected":"에밀리는 땀을 흘리며 달렸다.","english":"Emily ran while sweating."}
+입력: 다온이는 웃으면서 손을 흔들었다.
+출력: {"corrected":"다온이는 웃으면서 손을 흔들었다.","english":"Daon waved her hand while smiling."}`;
 
 const alignment = `입력 JSON의 corrected는 교정이 끝난 한국어 문장, english는 완성된 영어 문장이다.
 교정된 한국어를 주어, 동사, 목적어, 장소, 시간, 연결절 등 의미 단위로 끊는다.
 한국어 덩어리를 원래 한국어 순서대로 ko에 쓴다. 어절은 뜻 단위로 묶고 조사나 어미를 따로 끊지 않는다.
 각 ko와 뜻이 같은 연속된 영어 구절을 입력 english에서 찾아 en에 그대로 복사한다.
 한국어 서술어는 영어 동사구와, 을/를이 붙은 목적어는 그 대상의 영어 명사구와 짝짓는다. 장소에 해당하는 부사구는 동사와 섞지 않는다.
+동시에 일어나는 행동을 표현한 '-며', '-면서' 절은 해당 동사의 목적어와 함께 한 덩어리로 묶는다.
 밥을 ↔ a meal, 먹었다 ↔ had처럼 각각 뜻이 맞는 덩어리를 연결한다. '이'와 '는'이 붙은 인물 이름은 한국어 주어 덩어리에 그대로 둔다.
 두 언어의 말 순서가 다를 수 있다. 같은 위치에 있는 말을 기계적으로 짝짓지 않는다.
 각 문장의 모든 내용을 한 번씩 사용한다. 한국어 조사나 어미를 빼거나 다른 말로 교체하지 않는다.
@@ -127,8 +133,7 @@ async function analyzeWithModel(source) {
     translation = await queryModel(retry, source, translationSchema, signal);
     if (!isTranslation(translation)) return null;
   }
-  let { corrected } = translation;
-  const { english } = translation;
+  let { corrected, english } = translation;
   // Preserve a valid topic marker when the model changes it into a subject marker.
   const subject = corrected.match(/^([가-힣]+)[이가](?=\s)/);
   if (subject) {
@@ -138,11 +143,17 @@ async function analyzeWithModel(source) {
       corrected = stem + marker + corrected.slice(subject[0].length);
     }
   }
+  if (/\bwith sweat[.!?]?$/i.test(english) && /땀을\s+흘리(?:며|면서)(?=\s)/.test(corrected)) {
+    english = english.replace(/\bwith sweat(?=[.!?]?$)/i, 'while sweating');
+  }
   const meal = alignSimpleMeal(corrected, english);
   if (meal) return meal;
   const fullness = alignNamedFullness(source, corrected, english);
   if (fullness) return fullness;
-  const subjectBlock = separatePronoun(corrected, english);
+  const simultaneous = separateSimultaneousAction(corrected, english);
+  const mainKorean = simultaneous?.korean || corrected;
+  const mainEnglish = simultaneous?.english || english;
+  const subjectBlock = separatePronoun(mainKorean, mainEnglish);
   const sourceWords = source.normalize('NFC').trim().split(/\s+/);
   const supplied = subjectBlock && !subjectPronouns[subjectBlock.key].some(candidate =>
     sourceWords.includes(candidate) || sourceWords.join('').startsWith(candidate)
@@ -150,19 +161,41 @@ async function analyzeWithModel(source) {
   if (subjectBlock) {
     if (supplied) subjectBlock.part.added = true;
     const predicate = alignFeeling(subjectBlock.koreanRest, subjectBlock.englishRest);
-    if (predicate) return { parts: [subjectBlock.part, predicate], english };
+    if (predicate) {
+      const parts = [subjectBlock.part, predicate];
+      if (simultaneous) parts.push(simultaneous.part);
+      return { parts, english };
+    }
   }
-  const alignmentKorean = supplied ? subjectBlock.koreanRest : corrected;
-  const alignmentEnglish = supplied ? subjectBlock.englishRest : english;
+  const alignmentKorean = supplied ? subjectBlock.koreanRest : mainKorean;
+  const alignmentEnglish = supplied ? subjectBlock.englishRest : mainEnglish;
   const input = JSON.stringify({ corrected: alignmentKorean, english: alignmentEnglish });
   for (const instructions of [alignment, retryAlignment]) {
     const { parts } = await queryModel(instructions, input, alignmentSchema, signal);
     const result = alignParts(parts, alignmentKorean, alignmentEnglish);
-    if (result && result.parts.every(({ ko, en }) =>
+    if (!result || !result.parts.every(({ ko, en }) =>
       !/^먹었(?:다|어요|습니다)$/.test(ko) || /\b(?:ate|had|eaten)\b/i.test(en)
-    )) return supplied ? { parts: [subjectBlock.part, ...result.parts], english } : result;
+    )) continue;
+
+    const ordered = supplied ? [subjectBlock.part, ...result.parts] : result.parts;
+    if (simultaneous) ordered.push(simultaneous.part);
+    return { parts: ordered, english: simultaneous || supplied ? english : result.english };
   }
   return { needsAlignment: true };
+}
+
+function separateSimultaneousAction(korean, english) {
+  const source = korean.trim().match(
+    /^([가-힣]+[은는이가])\s+([^.!?,;]+?(?:면서|며))\s+([^.!?,;]+[.!?]?)$/
+  );
+  const translated = english.trim().match(/^([^.!?,;]+?)\s*,?\s+(while\s+[a-z]+ing\b[^.!?]*[.!?]?)$/i);
+  if (!source || !translated || /(?:면서|며)\s/.test(source[3])) return null;
+
+  return {
+    korean: `${source[1]} ${source[3]}`,
+    english: translated[1],
+    part: { ko: source[2], en: translated[2] }
+  };
 }
 
 const subjectPronouns = {
