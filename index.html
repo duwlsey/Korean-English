@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한국어 &amp; English</title>
+<link rel="stylesheet" href="style.css">
+<script src="language.js" defer></script>
+<script src="app.js" defer></script>
+<body>
+  <button class="cover" id="cover" type="button" aria-label="한국어 & English 시작">
+    <span>한국어 <em lang="en">&amp; English</em></span>
+  </button>
+  <main hidden>
+    <section class="editor" aria-label="문장 만들기">
+      <form id="source">
+        <label class="notebook-heading" for="korean">한국어</label>
+        <div class="controls">
+          <input id="korean" type="text" maxlength="300" required enterkeyhint="go" autocomplete="off">
+          <button type="submit" id="arrange">재배열</button>
+        </div>
+      </form>
+      <section id="practice" hidden>
+        <div class="practice-layout">
+          <div class="practice-labels">
+            <div id="order-title" class="row-title">영어 말 순서</div>
+            <div id="try-title" class="row-title">영어 도전</div>
+          </div>
+          <div id="blocks" class="blocks"></div>
+          <button id="check" type="button">확인</button>
+        </div>
+      </section>
+      <section id="answer" hidden>
+        <h2 class="notebook-heading">영어</h2>
+        <div class="controls">
+          <p id="english" lang="en" tabindex="-1"></p>
+          <button id="next" type="button">새로운 문장</button>
+        </div>
+      </section>
+      <p class="status" id="status" role="status" hidden></p>
+    </section>
+    <section class="saved" aria-labelledby="saved-title" hidden>
+      <h2 class="notebook-heading" id="saved-title">저장한 문장</h2>
+      <ol id="sentences"></ol>
+    </section>
+  </main>
+</body>
+</html>
