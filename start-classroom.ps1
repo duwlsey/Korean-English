@@ -1,6 +1,7 @@
 ﻿param(
     [switch]$InstallModel,
-    [switch]$Classroom
+    [switch]$Classroom,
+    [switch]$OpenTeacherPage
 )
 
 $ErrorActionPreference = 'Stop'
@@ -8,6 +9,7 @@ $runtime = Join-Path $PSScriptRoot '.runtime'
 $portable = Join-Path $runtime 'ollama.exe'
 $endpoint = 'http://127.0.0.1:11434'
 $ownedServer = $null
+$browserJob = $null
 if (-not $env:CLASSROOM_MODEL) { $env:CLASSROOM_MODEL = 'qwen3:4b' }
 if ($Classroom) { $env:CLASSROOM_HOST = '0.0.0.0' }
 
@@ -63,9 +65,26 @@ try {
                 Write-Host ("  {0}   http://{1}:{2}/" -f $_.InterfaceAlias, $address.IPAddress, $appPort)
             }
         }
+        if ($OpenTeacherPage) {
+            $browserJob = Start-Job -ArgumentList "http://127.0.0.1:${appPort}/teacher" -ScriptBlock {
+                param($url)
+                for ($attempt = 0; $attempt -lt 20; $attempt++) {
+                    try {
+                        Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 2 -ErrorAction Stop | Out-Null
+                    } catch {
+                        Start-Sleep -Milliseconds 300
+                        continue
+                    }
+                    Start-Process $url
+                    return
+                }
+            }
+        }
     }
     & $node (Join-Path $PSScriptRoot 'server.cjs')
+    if ($LASTEXITCODE -ne 0) { throw '수업 앱을 시작하거나 계속 실행하지 못했습니다.' }
 } finally {
+    if ($browserJob) { Remove-Job -Job $browserJob -Force }
     if ($ownedServer -and -not $ownedServer.HasExited) {
         Stop-Process -InputObject $ownedServer
     }

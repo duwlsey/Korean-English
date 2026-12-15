@@ -6,11 +6,20 @@
 <title>한국어 &amp; English | 교실 입장</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="classroom.css">
+<script src="classroom-code.js" defer></script>
 <script src="classroom.js" defer></script>
 <body>
   <main class="classroom">
     <h1>한국어 &amp; English</h1>
-    <p id="instructions">선생님이 현재 교실에서 보여 주는 QR을 스캔해 주세요.</p>
+    <p id="instructions">선생님 노트북과 같은 교실 Wi-Fi에 연결해 주세요.</p>
+    <form id="room-form">
+      <label for="room-code">선생님이 알려 준 교실 번호</label>
+      <div class="room-controls">
+        <input id="room-code" type="text" inputmode="numeric" autocomplete="off" maxlength="18" required aria-describedby="room-error">
+        <button type="submit">교실 앱 열기</button>
+      </div>
+      <p id="room-error" role="alert" hidden></p>
+    </form>
     <a id="join" class="classroom-button" hidden>교실 앱 열기</a>
     <p><a href="./">기본 예문으로 연습하기</a></p>
   </main>

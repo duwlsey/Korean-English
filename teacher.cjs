@@ -1,7 +1,6 @@
 const { networkInterfaces } = require('node:os');
 const qrcode = require('./vendor/qrcode.js');
-
-const classroomEntry = 'https://duwlsey.github.io/Korean-English/classroom.html';
+const { entryUrl, encode } = require('./classroom-code.js');
 
 function makeQr(url) {
   const code = qrcode(0, 'M');
@@ -35,11 +34,14 @@ function renderTeacherPage(port, classroomMode) {
     ? interfaces.map(({ name, address }) => {
       const room = `${address}:${port}`;
       const direct = `http://${room}/`;
+      const code = encode(room);
+      const groups = [code.slice(0, 4), code.slice(4, 8), code.slice(8)].filter(Boolean);
       return `<section>
         <h2>${escapeHtml(name)}</h2>
+        <p>교실 번호 <strong class="room-code">${groups.join(' ')}</strong></p>
         <p><a href="${direct}">${direct}</a></p>
         <div class="classroom-qr">
-          ${qrCard(`${classroomEntry}#${room}`, 'GitHub 입장', 'classroom-github.svg')}
+          ${qrCard(`${entryUrl}#${room}`, 'GitHub 입장', 'classroom-github.svg')}
           ${qrCard(direct, 'Wi-Fi 바로 접속', 'classroom-wifi.svg')}
         </div>
       </section>`;
@@ -57,7 +59,7 @@ function renderTeacherPage(port, classroomMode) {
 <main class="classroom">
   <h1>학생 접속 QR</h1>
   <p><a href="/">이 노트북에서 앱 열기</a></p>
-  ${rooms ? '<p>학생 태블릿과 같은 네트워크의 QR을 보여 주세요. Wi-Fi가 바뀌면 이 페이지를 새로 고치세요.</p>' + rooms
+  ${rooms ? '<p>인쇄한 QR을 쓰는 수업에서는 Wi-Fi 항목의 교실 번호를 학생들에게 알려 주세요. Wi-Fi가 바뀌면 이 페이지를 새로 고치세요.</p>' + rooms
     : '<p>교실 Wi-Fi에 연결하고 Start-Classroom.cmd로 앱을 실행해 주세요.</p>'}
 </main>
 </html>`;

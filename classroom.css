@@ -40,3 +40,26 @@
   height: auto;
   margin: .5rem 0;
 }
+
+.room-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-top: .5rem;
+}
+
+.room-controls input {
+  width: min(100%, 13rem);
+}
+
+.room-code {
+  display: block;
+  font-size: clamp(2rem, 9vw, 3.75rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .035em;
+  line-height: 1.2;
+}
+
+#room-error {
+  color: #9e201c;
+}

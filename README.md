@@ -5,7 +5,7 @@
 1. 노트북에 [Node.js LTS](https://nodejs.org/en/download)와 [Ollama](https://ollama.com/download/windows)를 설치합니다.
 2. 앱 압축 파일을 모두 풀고, 풀린 폴더에서 `Start-Classroom.cmd`를 더블클릭합니다. 처음에는 모델을 자동으로 내려받습니다.
 3. 노트북과 태블릿을 같은 교실 Wi-Fi에 연결합니다. 교사용 노트북에서 [학생 접속 QR](http://127.0.0.1:4173/teacher)을 열고 Wi-Fi 항목의 QR을 학생에게 보여 줍니다.
-4. 학생이 **GitHub 입장** QR을 스캔하면 GitHub Pages에 게시한 입장 화면이 열립니다. **교실 앱 열기**를 누르면 노트북에 접속합니다. **Wi-Fi 바로 접속** QR이나 화면에 표시된 주소로도 노트북에 접속할 수 있습니다.
+4. 미리 인쇄한 [공용 QR 입장 링크](https://duwlsey.github.io/Korean-English/classroom.html)를 사용한다면 Wi-Fi 항목의 교실 번호를 알려 주세요. 학생이 QR을 찍고 번호를 입력하면 노트북에 접속합니다. 화면의 **Wi-Fi 바로 접속** QR로도 접속할 수 있습니다.
 5. 수업 중에는 실행 창을 열어 두고, 노트북이 절전 모드에 들어가지 않도록 합니다. 노트북의 Wi-Fi나 주소가 바뀌면 교사용 QR 페이지를 새로 고쳐 현재 QR을 사용합니다.
 
 ## 미리보기
