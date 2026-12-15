@@ -14,11 +14,16 @@
     <section class="editor" aria-label="문장 만들기">
       <form id="source">
         <label class="notebook-heading" for="korean">한국어</label>
+        <ol id="writing-guide" class="writing-guide">
+          <li>한 번에 짧은 문장 하나를 쓰세요.</li>
+          <li>누가 무엇을 했는지, 뜻에 필요한 말을 꼭 쓰세요.</li>
+        </ol>
         <div class="controls">
-          <input id="korean" type="text" maxlength="300" required enterkeyhint="go" autocomplete="off">
+          <input id="korean" type="text" maxlength="300" required enterkeyhint="go" autocomplete="off" aria-describedby="writing-guide">
           <button type="submit" id="arrange">재배열</button>
         </div>
       </form>
+      <p class="status" id="status" role="status" hidden></p>
       <section id="practice" hidden>
         <div class="practice-layout">
           <div class="practice-labels">
@@ -36,7 +41,6 @@
           <button id="next" type="button">새로운 문장</button>
         </div>
       </section>
-      <p class="status" id="status" role="status" hidden></p>
     </section>
     <section class="saved" aria-labelledby="saved-title" hidden>
       <h2 class="notebook-heading" id="saved-title">저장한 문장</h2>

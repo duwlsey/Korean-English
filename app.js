@@ -94,10 +94,10 @@ async function analyze(source) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ source }),
-    signal: AbortSignal.timeout(120_000)
+    signal: AbortSignal.timeout(185_000)
   });
   if (response.status === 422) return null;
-  if (response.status === 409) throw new Error('문장의 뜻은 찾았지만 영어 순서로 나누지 못했어요. 표현을 조금 바꿔 써 보세요.');
+  if (response.status === 409) return response.json();
   if (!response.ok) throw new Error('문장 분석 서버가 응답하지 않았어요. 잠시 후 다시 눌러 주세요.');
   return response.json();
 }
@@ -122,31 +122,43 @@ get('source').addEventListener('submit', async event => {
   arrange.disabled = true;
   arrange.textContent = '재배열 중…';
   input.disabled = true;
+  const delayNotice = setTimeout(() => {
+    message('응답이 지연되고 있어요. 잠시만 더 기다려 주세요.');
+  }, 60_000);
   try {
     const result = await analyze(source);
+    message();
     if (!result) {
       message('이 문장을 나누기 어려워요. 짧게 바꾸어 써 보세요.');
       return;
     }
-    showBlocks(result.parts);
     draft = { source, ...result };
+    if (result.needsAlignment) {
+      showAnswer('재배열에 실패했어요.');
+      return;
+    }
+    showBlocks(result.parts);
     practice.hidden = false;
   } catch (error) {
     message(error.name === 'TimeoutError' || error instanceof TypeError
       ? '연결을 확인하고 다시 눌러 주세요.' : error.message);
   } finally {
+    clearTimeout(delayNotice);
     input.disabled = Boolean(draft);
     arrange.disabled = Boolean(draft);
     arrange.textContent = '재배열';
   }
 });
 
-get('check').addEventListener('click', () => {
+function showAnswer(notice = '') {
   if (!draft) return;
   get('english').textContent = draft.english;
   answer.hidden = false;
-  get('english').focus();
-});
+  message(notice);
+  if (!notice) get('english').focus();
+}
+
+get('check').addEventListener('click', () => showAnswer());
 
 get('next').addEventListener('click', () => {
   if (!draft || answer.hidden) return;

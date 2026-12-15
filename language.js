@@ -41,9 +41,17 @@
     return text[0].toUpperCase() + text.slice(1) + ending;
   }
 
+  function preserveSentenceEnding(input, english) {
+    const tail = /([.!?…。！？]+)(?=["”’»」』)\]]*$)/u;
+    const ending = input.trim().match(tail)?.[1] || '';
+    const text = english.trim();
+    return tail.test(text) ? text.replace(tail, ending) : text + ending;
+  }
+
   function analyzeOffline(input) {
     const source = squash(input);
-    const fullness = source.match(/^(나는|내가|저는|제가|우리는|우리가|그는|그가|그녀는|그녀가)?(배가?)불[렀럿]다[.!]?$/);
+    const bare = source.replace(/[.!…。！]+$/, '');
+    const fullness = bare.match(/^(나는|내가|저는|제가|우리는|우리가|그는|그가|그녀는|그녀가)?(배가?)불[렀럿]다$/);
     if (fullness) {
       const [, subject, expression] = fullness;
       const en = subject ? vocabulary.find(part => part.ko === subject).en : 'I';
@@ -53,11 +61,11 @@
           subject ? { ko: subject, en } : { ko: '나는', en, added: true },
           { ko: expression === '배가' ? '배가 불렀다' : '배불렀다', en: verb + ' full.' }
         ],
-        english: sentence([{ en }, { en: verb + ' full' }], '.')
+        english: preserveSentenceEnding(input, sentence([{ en }, { en: verb + ' full' }], ''))
       };
     }
     // Only claim a result for clauses the bundled vocabulary can account for.
-    let rest = source.replace(/[.!]+$/, '').replace(/했따/g, '했다')
+    let rest = bare.replace(/했따/g, '했다')
       .replace(/됐따/g, '됐다').replace(/졌따/g, '졌다').replace(/었따/g, '었다');
     rest = rest.replace(/(달렸|먹었|읽었|넘어졌|실패했|웃었)지만/g, '$1다하지만');
     const ordered = [];
@@ -88,9 +96,10 @@
     if (!finishClause()) return null;
     return {
       parts: ordered.map(({ ko, en, added }) => added ? { ko, en, added } : { ko, en }),
-      english: sentence(ordered, '.')
+      english: preserveSentenceEnding(input, sentence(ordered, ''))
     };
   }
 
   root.analyzeOffline = analyzeOffline;
+  root.preserveSentenceEnding = preserveSentenceEnding;
 })(globalThis);
